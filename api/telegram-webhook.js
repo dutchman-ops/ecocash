@@ -34,7 +34,7 @@ async function handleCallback(update, token, adminId) {
 
   // Admin menu callbacks
   if (cq.data.startsWith('admin:')) {
-    return handleAdminCallback(cq, cq.data.split(':')[1], token, senderId);
+    return handleAdminCallback(cq, cq.data.slice('admin:'.length), token, senderId);
   }
 
   await answerCallbackQuery(token, cq.id).catch(() => null);
@@ -145,7 +145,7 @@ async function handleAdminCallback(cq, action, token, senderId) {
       }
       await answerCallbackQuery(token, cq.id).catch(() => null);
     } else if (action.startsWith('confirm_remove:')) {
-      const userId = action.split(':')[2];
+      const userId = action.split(':')[1];
       const removed = await removeUser(userId).catch(() => null);
       const msg = removed ? `✅ Removed: ${userId}` : `❌ Failed to remove ${userId}`;
       await answerCallbackQuery(token, cq.id, msg).catch(() => null);
