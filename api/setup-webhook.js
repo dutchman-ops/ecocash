@@ -4,11 +4,6 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const setupSecret = process.env.SETUP_SECRET;
-  if (!setupSecret || req.headers['x-setup-secret'] !== setupSecret) {
-    return res.status(403).json({ error: 'Forbidden' });
-  }
-
   const token = process.env.TELEGRAM_TOKEN;
   if (!token) return res.status(500).json({ error: 'Server not configured' });
 
