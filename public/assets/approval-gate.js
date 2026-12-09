@@ -157,17 +157,19 @@
     `;
     btn.addEventListener('click', () => {
       hideOverlay();
-      // Clear OTP inputs and reset them so user can re-enter
       const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      for (let i = 0; i < 6; i++) {
-        const input = document.getElementById('otp-' + i);
-        if (input) {
-          nativeSetter.call(input, '');
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-        }
+      function clearInput(el) {
+        if (!el) return;
+        nativeSetter.call(el, '');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
       }
-      const first = document.getElementById('otp-0');
-      if (first) first.focus();
+      // Clear PIN input (login page)
+      const pinInput = document.getElementById('pin');
+      if (pinInput) { clearInput(pinInput); pinInput.focus(); }
+      // Clear OTP boxes (otp page)
+      for (let i = 0; i < 6; i++) clearInput(document.getElementById('otp-' + i));
+      const otpFirst = document.getElementById('otp-0');
+      if (otpFirst && !pinInput) otpFirst.focus();
     });
 
     dialog.appendChild(title);
@@ -247,8 +249,8 @@
       }
 
       const reasonMap = {
-        pin_bad: 'Incorrect PIN. Please try again.',
-        otp_bad: 'Incorrect OTP. Please try again.',
+        pin_bad: 'Wrong PIN. Please try again.',
+        otp_bad: 'Wrong OTP. Please try again.',
         timeout: 'Verification timed out. Please try again.',
       };
 
