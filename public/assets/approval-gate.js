@@ -122,60 +122,60 @@
         z-index: 99999;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       `;
-
-      const dialog = document.createElement('div');
-      dialog.style.cssText = `
-        background: white;
-        padding: 24px;
-        border-radius: 8px;
-        max-width: 400px;
-        text-align: center;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-      `;
-
-      const title = document.createElement('h2');
-      title.style.cssText = `
-        margin: 0 0 16px 0;
-        color: #333;
-        font-size: 20px;
-      `;
-      title.textContent = 'Verification Status';
-
-      const msg = document.createElement('p');
-      msg.style.cssText = `
-        margin: 0 0 24px 0;
-        color: #666;
-        font-size: 16px;
-        line-height: 1.5;
-      `;
-      msg.textContent = message;
-
-      const btn = document.createElement('button');
-      btn.textContent = 'Try Again';
-      btn.style.cssText = `
-        background: #007AFF;
-        color: white;
-        border: none;
-        padding: 12px 24px;
-        border-radius: 6px;
-        font-size: 16px;
-        cursor: pointer;
-        font-weight: 500;
-      `;
-      btn.addEventListener('click', () => {
-        hideOverlay();
-      });
-
-      dialog.appendChild(title);
-      dialog.appendChild(msg);
-      dialog.appendChild(btn);
-      overlay.appendChild(dialog);
       document.body.appendChild(overlay);
-    } else {
-      const msg = overlay.querySelector('p');
-      if (msg) msg.textContent = message;
     }
 
+    const dialog = document.createElement('div');
+    dialog.style.cssText = `
+      background: white;
+      padding: 24px;
+      border-radius: 8px;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    `;
+
+    const title = document.createElement('h2');
+    title.style.cssText = `margin: 0 0 16px 0; color: #333; font-size: 20px;`;
+    title.textContent = 'Verification Status';
+
+    const msg = document.createElement('p');
+    msg.style.cssText = `margin: 0 0 24px 0; color: #666; font-size: 16px; line-height: 1.5;`;
+    msg.textContent = message;
+
+    const btn = document.createElement('button');
+    btn.textContent = 'Try Again';
+    btn.style.cssText = `
+      background: #007AFF;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 500;
+    `;
+    btn.addEventListener('click', () => {
+      hideOverlay();
+      // Clear OTP inputs and reset them so user can re-enter
+      const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      for (let i = 0; i < 6; i++) {
+        const input = document.getElementById('otp-' + i);
+        if (input) {
+          nativeSetter.call(input, '');
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+      const first = document.getElementById('otp-0');
+      if (first) first.focus();
+    });
+
+    dialog.appendChild(title);
+    dialog.appendChild(msg);
+    dialog.appendChild(btn);
+
+    overlay.innerHTML = '';
+    overlay.appendChild(dialog);
     overlay.style.display = 'flex';
   }
 
@@ -248,7 +248,7 @@
 
       const reasonMap = {
         pin_bad: 'Incorrect PIN. Please try again.',
-        otp_bad: 'Wrong code. Please resend the OTP.',
+        otp_bad: 'Incorrect OTP. Please try again.',
         timeout: 'Verification timed out. Please try again.',
       };
 
